@@ -1,0 +1,19 @@
+{
+  "name": "secureid-backend",
+  "version": "1.0.0",
+  "description": "SecureID employee ID card generator",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "nodemon app.js"
+  },
+  "dependencies": {
+    "ejs": "^3.1.10",
+    "express": "^4.22.1",
+    "lowdb": "^7.0.1",
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.11"
+  }
+}

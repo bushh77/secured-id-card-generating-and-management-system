@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SecureID - Employee ID Card System</title>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+  <style>
+    :root {
+      --bg-dark: #0a0f1c;
+      --card-dark: #111827;
+      --text-dark: #e2e8f0;
+      --text-muted-dark: #94a3b8;
+      --border-dark: #334155;
+      --input-bg-dark: #1e293b;
+      --input-border-dark: #475569;
+
+      --bg-light: #f8fafc;
+      --card-light: white;
+      --text-light: #0f172a;
+      --text-muted-light: #64748b;
+      --border-light: #e5e7eb;
+      --input-bg-light: white;
+      --input-border-light: #d1d5db;
+
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --success: #10b981;
+      --danger: #ef4444;
+      --glitter: linear-gradient(90deg, transparent, rgba(37,99,235,0.12), transparent);
+      --glow: 0 0 20px rgba(37,99,235,0.4);
+    }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg-light);
+    }
+
+    .auth-screen {
+      position: fixed;
+      inset: 0;
+      background: var(--bg-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    .auth-box {
+      background: var(--card-dark);
+      border-radius: 16px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+      border: 1px solid var(--border-dark);
+      padding: 48px 40px;
+      width: 100%;
+      max-width: 460px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .auth-box::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--glitter);
+      animation: glitter 7s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes glitter {
+      0% { transform: translateX(-100%) translateY(-100%); }
+      100% { transform: translateX(100%) translateY(100%); }
+    }
+
+    .form-card, .history-section {
+      background: var(--card-light);
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.07);
+      border: 1px solid var(--border-light);
+      padding: 40px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .form-card::before, .history-section::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--glitter);
+      animation: glitter 9s linear infinite;
+      pointer-events: none;
+    }
+
+    .logo-big, .logo-header {
+      text-shadow: var(--glow);
+      animation: pulse-glow 3s infinite alternate;
+    }
+
+    @keyframes pulse-glow {
+      0% { text-shadow: 0 0 15px rgba(37,99,235,0.4); }
+      100% { text-shadow: 0 0 30px rgba(37,99,235,0.8); }
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: 2.1rem;
+      color: var(--primary);
+    }
+
+    .subtitle {
+      color: var(--text-muted-light);
+      margin-bottom: 36px;
+      font-size: 1rem;
+    }
+
+    .form-group {
+      margin-bottom: 32px;
+      padding: 0 16px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 10px;
+      font-weight: 500;
+      color: var(--text-muted-light);
+      font-size: 0.98rem;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 14px 18px;
+      border: 1px solid var(--input-border-light);
+      border-radius: 10px;
+      font-size: 1rem;
+      background: var(--input-bg-light);
+      color: var(--text-light);
+    }
+
+    input[type="file"] {
+      padding: 10px;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37,99,235,0.15);
+    }
+
+    .password-wrapper {
+      position: relative;
+    }
+
+    .password-toggle {
+      position: absolute;
+      right: 18px;
+      bottom: 14px;
+      color: var(--text-muted-light);
+      cursor: pointer;
+      font-size: 1.25rem;
+      z-index: 2;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 10px;
+      font-size: 1.08rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 12px;
+      transition: all 0.25s;
+    }
+
+    .btn-register { background: var(--success); color: white; }
+    .btn-login    { background: var(--primary); color: white; }
+
+    .error-msg {
+      color: var(--danger);
+      font-size: 0.9rem;
+      margin-top: 10px;
+      display: none;
+    }
+
+    .switch-link {
+      margin-top: 28px;
+      color: var(--primary);
+      cursor: pointer;
+      text-decoration: underline;
+      font-size: 0.98rem;
+    }
+
+    #app {
+      padding: 32px 20px;
+      background: var(--bg-light);
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 40px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .logo-header {
+      font-size: 2rem;
+      font-weight: bold;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn-logout {
+      padding: 10px 20px;
+      background: var(--danger);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 400px;
+      gap: 40px;
+    }
+
+    .form-card {
+      padding: 40px;
+    }
+
+    h2.form-title {
+      font-size: 1.45rem;
+      color: var(--primary);
+      margin: 0 0 32px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px 36px;
+    }
+
+    .full-width {
+      grid-column: 1 / -1;
+      margin-bottom: 32px;
+    }
+
+    .tip {
+      font-size: 0.88rem;
+      margin-top: 8px;
+      color: var(--text-muted-light);
+    }
+
+    .action-buttons {
+      margin-top: 36px;
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-action {
+      padding: 14px 32px;
+      font-size: 1.05rem;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      color: white;
+      min-width: 140px;
+    }
+
+    .btn-save   { background: var(--success); }
+    .btn-png    { background: var(--primary); }
+    .btn-clear  { background: var(--danger); }
+
+    .btn-action:hover { filter: brightness(1.08); }
+
+    #previewCard {
+      border-radius: 16px;
+      color: white;
+      overflow: hidden;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.35);
+      position: sticky;
+      top: 24px;
+      background: linear-gradient(135deg, #1e3a8a, #1e40af, #111827);
+      position: relative;
+    }
+
+    #previewCard::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--glitter);
+      animation: glitter 6s linear infinite;
+      pointer-events: none;
+      opacity: 0.5;
+    }
+
+    .card-header {
+      padding: 20px 24px;
+      background: rgba(0,0,0,0.25);
+      backdrop-filter: blur(4px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .logo {
+      font-weight: bold;
+      font-size: 1.45rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-shadow: 0 0 10px rgba(255,255,255,0.5);
+    }
+
+    .card-body {
+      padding: 28px 24px;
+      text-align: center;
+    }
+
+    .photo-wrapper {
+      width: 120px;
+      height: 120px;
+      margin: 0 auto 20px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 4px solid rgba(255,255,255,0.35);
+      background: rgba(255,255,255,0.1);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+    }
+
+    .photo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .photo-placeholder {
+      font-size: 4rem;
+      color: rgba(255,255,255,0.4);
+      line-height: 120px;
+    }
+
+    .card-name {
+      font-size: 1.65rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.6);
+    }
+
+    .card-role {
+      font-size: 1.18rem;
+      opacity: 0.92;
+      margin-bottom: 28px;
+    }
+
+    .card-details {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      text-align: left;
+      font-size: 0.98rem;
+      margin-bottom: 28px;
+    }
+
+    .detail {
+      background: rgba(255,255,255,0.08);
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .detail strong {
+      display: block;
+      font-size: 0.82rem;
+      opacity: 0.78;
+      margin-bottom: 3px;
+    }
+
+    .qr-box {
+      background: white;
+      width: 110px;
+      height: 110px;
+      margin: 0 auto 24px;
+      padding: 8px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+    }
+
+    .card-footer {
+      padding: 14px;
+      background: rgba(0,0,0,0.35);
+      font-size: 0.8rem;
+      text-align: center;
+      border-top: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .history-section {
+      grid-column: 1 / -1;
+      margin-top: 48px;
+      background: var(--card-light);
+      border-radius: 12px;
+      padding: 28px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+      border: 1px solid var(--border-light);
+    }
+
+    .history-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 24px;
+      margin-top: 24px;
+    }
+
+    .history-card {
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .history-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    }
+
+    .history-preview {
+      height: 140px;
+      background: #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      color: var(--text-muted-light);
+      padding: 10px;
+      text-align: center;
+    }
+
+    .history-info {
+      padding: 12px;
+      font-size: 0.9rem;
+      color: var(--text-light);
+    }
+
+    @media (max-width: 980px) {
+      .container { grid-template-columns: 1fr; }
+      #previewCard { position: static; margin-top: 40px; }
+      .form-grid { gap: 28px 32px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- REGISTRATION SCREEN -->
+<div id="registerScreen" class="auth-screen">
+  <div class="auth-box">
+    <div class="logo-big"><i class="fa-solid fa-shield-halved"></i></div>
+    <h1>Create Account</h1>
+    <p class="subtitle">Join SecureID for secure ID generation</p>
+
+    <form id="registerForm">
+      <div class="form-group">
+        <label for="regUsername">Username / Employee ID</label>
+        <input type="text" id="regUsername" placeholder="e.g. EMP-9821" required autocomplete="username" />
+      </div>
+
+      <div class="form-group password-wrapper">
+        <label for="regPassword">Password</label>
+        <input type="password" id="regPassword" placeholder="Create a secure password" required autocomplete="new-password" />
+        <i class="fa-solid fa-eye password-toggle" id="togglePassword"></i>
+      </div>
+
+      <button type="submit" class="btn btn-register">Register</button>
+
+      <div class="error-msg" id="regError"></div>
+    </form>
+
+    <div class="switch-link" onclick="showLogin()">Already have an account? Login here</div>
+  </div>
+</div>
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen" class="auth-screen" style="display:none;">
+  <div class="auth-box">
+    <div class="logo-big"><i class="fa-solid fa-shield-halved"></i></div>
+    <h1>Login to SecureID</h1>
+    <p class="subtitle">Access your ID card dashboard</p>
+
+    <form id="loginForm">
+      <div class="form-group">
+        <label for="username">Username / Employee ID</label>
+        <input type="text" id="username" placeholder="e.g. EMP-9821" required />
+      </div>
+
+      <div class="form-group password-wrapper">
+        <label for="password">Password</label>
+        <input type="password" id="password" placeholder="Enter your password" required />
+        <i class="fa-solid fa-eye password-toggle" id="toggleLoginPassword"></i>
+      </div>
+
+      <button type="submit" class="btn btn-login">Login</button>
+
+      <div class="error-msg" id="loginError"></div>
+    </form>
+
+    <div class="switch-link" onclick="showRegister()">New user? Register here</div>
+  </div>
+</div>
+
+<!-- MAIN APP (ID CARD GENERATOR) - only visible after login -->
+<div id="app" style="display:none;">
+
+  <header>
+    <div class="logo-header">
+      <i class="fa-solid fa-shield-halved"></i> SecureID
+    </div>
+    <button class="btn-logout" onclick="logout()">Logout</button>
+  </header>
+
+  <div class="container">
+    <div class="form-card">
+      <h1>Create New ID</h1>
+      <div class="subtitle">Enter employee details to generate a professional ID card.</div>
+
+      <h2 class="form-title">Card Details</h2>
+
+      <div class="form-grid">
+        <div>
+          <label>Full Name</label>
+          <input id="fullName" placeholder="e.g. Sarah Connor" />
+        </div>
+        <div>
+          <label>Role / Job Title</label>
+          <input id="role" placeholder="e.g. Systems Engineer" />
+        </div>
+
+        <div>
+          <label>Department</label>
+          <input id="department" placeholder="e.g. IT Security" />
+        </div>
+        <div>
+          <label>Employee ID</label>
+          <input id="empId" placeholder="e.g. EMP-9821" />
+        </div>
+
+        <div>
+          <label>Expiry Date</label>
+          <input type="date" id="expiry" />
+        </div>
+
+        <div>
+          <label>Design Theme</label>
+          <select id="theme">
+            <option value="modern">Modern Gradient</option>
+            <option value="classic">Classic Blue</option>
+            <option value="dark">Corporate Dark</option>
+          </select>
+        </div>
+
+        <div class="full-width">
+          <label>Choose your photo (JPG/PNG)</label>
+          <input type="file" id="photoFile" accept=".jpg,.jpeg,.png" />
+          <div class="tip">Tip: Use a square image for best results.</div>
+        </div>
+
+        <div class="full-width">
+          <label>QR Code Data (optional)</label>
+          <input id="qrData" placeholder="Custom content (defaults to Employee ID)" />
+        </div>
+      </div>
+
+      <div class="action-buttons">
+        <button class="btn-action btn-save" onclick="saveToHistory()">Save to History</button>
+        <button class="btn-action btn-png" onclick="downloadPNG()">Download PNG</button>
+        <button class="btn-action btn-clear" onclick="clearForm()">Clear Form</button>
+      </div>
+    </div>
+
+    <div id="previewCard">
+      <div class="card-header">
+        <div class="logo">
+          <i class="fa-solid fa-shield-halved"></i> SECUREID
+        </div>
+      </div>
+
+      <div class="card-body">
+        <div class="photo-wrapper" id="photoArea">
+          <div class="photo-placeholder"><i class="fa-solid fa-user"></i></div>
+        </div>
+
+        <div class="card-name" id="displayName">Full Name</div>
+        <div class="card-role" id="displayRole">Role / Job Title</div>
+
+        <div class="card-details">
+          <div class="detail"><strong>Department</strong><span id="displayDept">—</span></div>
+          <div class="detail"><strong>Employee ID</strong><span id="displayId">EMP-XXXX</span></div>
+          <div class="detail"><strong>Expiry</strong><span id="displayExpiry">dd-mm-yyyy</span></div>
+        </div>
+
+        <div class="qr-box" id="qrContainer"></div>
+      </div>
+
+      <div class="card-footer">AUTHORIZED PERSONNEL</div>
+    </div>
+
+    <div class="history-section">
+      <h2 class="form-title">Saved IDs History</h2>
+      <div class="history-grid" id="historyGrid"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Password visibility toggle
+document.getElementById('togglePassword')?.addEventListener('click', function () {
+  const input = document.getElementById('regPassword');
+  input.type = input.type === 'password' ? 'text' : 'password';
+  this.classList.toggle('fa-eye');
+  this.classList.toggle('fa-eye-slash');
+});
+
+document.getElementById('toggleLoginPassword')?.addEventListener('click', function () {
+  const input = document.getElementById('password');
+  input.type = input.type === 'password' ? 'text' : 'password';
+  this.classList.toggle('fa-eye');
+  this.classList.toggle('fa-eye-slash');
+});
+
+// Screen switching
+function showRegister() {
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('registerScreen').style.display = 'flex';
+}
+
+function showLogin() {
+  document.getElementById('registerScreen').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'flex';
+}
+
+// Registration – no auto-login
+document.getElementById('registerForm')?.addEventListener('submit', e => {
+  e.preventDefault();
+
+  const username = document.getElementById('regUsername').value.trim();
+  const password = document.getElementById('regPassword').value.trim();
+  const errorEl = document.getElementById('regError');
+
+  if (!username || !password) {
+    errorEl.textContent = "Please fill both username and password";
+    errorEl.style.display = 'block';
+    return;
+  }
+
+  if (username.length < 4) {
+    errorEl.textContent = "Username must be at least 4 characters";
+    errorEl.style.display = 'block';
+    return;
+  }
+
+  if (password.length < 6) {
+    errorEl.textContent = "Password must be at least 6 characters";
+    errorEl.style.display = 'block';
+    return;
+  }
+
+  let users = JSON.parse(localStorage.getItem('secureIdUsers') || '{}');
+
+  if (users[username]) {
+    errorEl.textContent = "Username / Employee ID already exists";
+    errorEl.style.display = 'block';
+    return;
+  }
+
+  users[username] = {
+    password: password,
+    registeredAt: new Date().toISOString()
+  };
+
+  localStorage.setItem('secureIdUsers', JSON.stringify(users));
+
+  alert("Registration successful!\n\nPlease log in with your new credentials.");
+  errorEl.style.display = 'none';
+  showLogin();
+});
+
+// Login – only this grants access
+document.getElementById('loginForm')?.addEventListener('submit', e => {
+  e.preventDefault();
+
+  const username = document.getElementById('username').value.trim();
+  const password = document.getElementById('password').value.trim();
+  const errorEl = document.getElementById('loginError');
+
+  let users = JSON.parse(localStorage.getItem('secureIdUsers') || '{}');
+
+  // Handle old format (string password)
+  if (users[username] && typeof users[username] === 'string') {
+    users[username] = {
+      password: users[username],
+      registeredAt: new Date().toISOString()
+    };
+    localStorage.setItem('secureIdUsers', JSON.stringify(users));
+  }
+
+  if (!users[username] || users[username].password !== password) {
+    errorEl.textContent = "Incorrect username or password";
+    errorEl.style.display = 'block';
+    return;
+  }
+
+  // Record login time
+  let logins = JSON.parse(localStorage.getItem('secureIdLogins') || '[]');
+  logins.push({
+    username: username,
+    loggedAt: new Date().toISOString()
+  });
+  localStorage.setItem('secureIdLogins', JSON.stringify(logins));
+
+  // Grant access
+  localStorage.setItem('secureIdLoggedIn', 'true');
+  document.getElementById('registerScreen').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+
+  renderPreview();
+  loadHistory();
+});
+
+// Check if already logged in
+if (localStorage.getItem('secureIdLoggedIn') === 'true') {
+  document.getElementById('registerScreen').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  renderPreview();
+  loadHistory();
+} else {
+  document.getElementById('registerScreen').style.display = 'flex';
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('app').style.display = 'none';
+}
+
+function logout() {
+  if (confirm("Do you want to logout?")) {
+    localStorage.removeItem('secureIdLoggedIn');
+    location.reload();
+  }
+}
+
+// ────────────────────────────────────────────────
+// ID Card functionality (unchanged)
+// ────────────────────────────────────────────────
+const inputs = ['fullName','role','department','empId','expiry','theme','qrData'];
+
+inputs.forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener('input', renderPreview);
+});
+
+document.getElementById('photoFile')?.addEventListener('change', function(e) {
+  const file = e.target.files[0];
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = function(event) {
+      const img = document.createElement('img');
+      img.className = 'photo';
+      img.src = event.target.result;
+      document.getElementById('photoArea').innerHTML = '';
+      document.getElementById('photoArea').appendChild(img);
+    };
+    reader.readAsDataURL(file);
+  }
+});
+
+function renderPreview() {
+  const data = {
+    name:     document.getElementById('fullName').value.trim() || 'Full Name',
+    role:     document.getElementById('role').value.trim()     || 'Role / Job Title',
+    dept:     document.getElementById('department').value.trim() || '—',
+    empId:    document.getElementById('empId').value.trim()    || 'EMP-XXXX',
+    expiryRaw: document.getElementById('expiry').value,
+    expiry:   document.getElementById('expiry').value ? document.getElementById('expiry').value.split('-').reverse().join('-') : 'dd-mm-yyyy',
+    theme:    document.getElementById('theme').value,
+    qrText:   document.getElementById('qrData').value.trim() || document.getElementById('empId').value.trim() || 'EMP-XXXX'
+  };
+
+  document.getElementById('displayName').textContent = data.name;
+  document.getElementById('displayRole').textContent = data.role;
+  document.getElementById('displayDept').textContent = data.dept;
+  document.getElementById('displayId').textContent   = data.empId;
+  document.getElementById('displayExpiry').textContent = data.expiry;
+
+  const card = document.getElementById('previewCard');
+  card.style.background =
+    data.theme === 'modern' ? 'linear-gradient(135deg, #1e3a8a, #1e40af)' :
+    data.theme === 'classic' ? '#1e40af' : '#111827';
+
+  document.getElementById('qrContainer').innerHTML = '';
+  new QRCode(document.getElementById('qrContainer'), {
+    text: data.qrText,
+    width: 98,
+    height: 98,
+    colorDark: "#000000",
+    colorLight: "#ffffff",
+    correctLevel: QRCode.CorrectLevel.H
+  });
+
+  return data;
+}
+
+function saveToHistory() {
+  const data = renderPreview();
+  if (!data.empId || data.empId === 'EMP-XXXX') {
+    alert("Please enter at least Employee ID");
+    return;
+  }
+
+  let history = JSON.parse(localStorage.getItem('secureIdHistory') || '[]');
+  history = history.filter(item => item.empId !== data.empId);
+  history.unshift({
+    ...data,
+    timestamp: new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }),
+    expiryRaw: data.expiryRaw || '',
+    qrRaw: data.qrText || data.empId
+  });
+
+  if (history.length > 12) history.length = 12;
+
+  localStorage.setItem('secureIdHistory', JSON.stringify(history));
+  loadHistory();
+  alert("Saved to history!");
+}
+
+function loadHistory() {
+  const history = JSON.parse(localStorage.getItem('secureIdHistory') || '[]');
+  const grid = document.getElementById('historyGrid');
+  grid.innerHTML = '';
+
+  if (history.length === 0) {
+    grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:#64748b;padding:20px;">No saved IDs yet</div>';
+    return;
+  }
+
+  history.forEach(item => {
+    const card = document.createElement('div');
+    card.className = 'history-card';
+    card.innerHTML = `
+      <div class="history-preview">
+        <strong>${item.name}</strong><br>
+        <small>${item.empId}</small>
+      </div>
+      <div class="history-info">
+        ${item.timestamp}
+      </div>
+    `;
+    card.onclick = () => loadFromHistory(item);
+    grid.appendChild(card);
+  });
+}
+
+function loadFromHistory(item) {
+  document.getElementById('fullName').value   = item.name     || '';
+  document.getElementById('role').value       = item.role     || '';
+  document.getElementById('department').value = item.dept     || '';
+  document.getElementById('empId').value      = item.empId    || '';
+  document.getElementById('expiry').value     = item.expiryRaw || '';
+  document.getElementById('qrData').value     = item.qrRaw    || '';
+  document.getElementById('theme').value      = item.theme    || 'modern';
+  renderPreview();
+}
+
+function downloadPNG() {
+  const card = document.getElementById('previewCard');
+  const empId = document.getElementById('empId').value.trim() || 'card';
+
+  html2canvas(card, { scale: 3, useCORS: true }).then(canvas => {
+    const link = document.createElement('a');
+    link.download = `SecureID_${empId}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  }).catch(err => {
+    console.error(err);
+    alert("Failed to create image");
+  });
+}
+
+function clearForm() {
+  ['fullName','role','department','empId','qrData'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('photoFile').value = '';
+  document.getElementById('expiry').value = '';
+  document.getElementById('theme').value = 'modern';
+  document.getElementById('photoArea').innerHTML = '<div class="photo-placeholder"><i class="fa-solid fa-user"></i></div>';
+  renderPreview();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<%- include('partials/header') %>
+
+<div class="container">
+  <div class="nav">
+    <a href="/">Dashboard</a>
+    <a href="/create" class="active">Create New ID</a>
+    <a href="/documentation">Documentation</a>
+  </div>
+
+  <h1>Create New ID</h1>
+  <p class="subtitle">Enter employee details to generate a professional ID card.</p>
+
+  <form id="idForm">
+    <div class="form-grid">
+      <div>
+        <label>Full Name</label>
+        <input type="text" name="fullName" id="fullName" placeholder="e.g. Sarah Connor" required>
+      </div>
+      <div>
+        <label>Role / Job Title</label>
+        <input type="text" name="role" id="role" placeholder="e.g. Systems Engineer">
+      </div>
+
+      <div>
+        <label>Department</label>
+        <input type="text" name="department" id="department" placeholder="e.g. IT Security">
+      </div>
+      <div>
+        <label>Employee ID</label>
+        <input type="text" name="empId" id="empId" placeholder="e.g. EMP-9821" required>
+      </div>
+
+      <div>
+        <label>Expiry Date</label>
+        <input type="date" name="expiry" id="expiry">
+      </div>
+      <div>
+        <label>Design Theme</label>
+        <select name="theme" id="theme">
+          <option value="modern-gradient">Modern Gradient</option>
+          <option value="classic">Classic Blue</option>
+          <option value="corporate">Corporate Dark</option>
+        </select>
+      </div>
+
+      <div class="full">
+        <label>Photo URL <small>(square recommended)</small></label>
+        <input type="url" name="photoUrl" id="photoUrl" placeholder="https://...">
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="submit">Generate ID Card</button>
+    </div>
+  </form>
+</div>
+
+<div class="preview-section">
+  <div class="id-card" id="idCard">
+    <!-- content filled by JS -->
+  </div>
+</div>
+
+<script src="/js/script.js"></script>
+
+<%- include('partials/footer') %>

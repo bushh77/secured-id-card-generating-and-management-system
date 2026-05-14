@@ -1,0 +1,62 @@
+<%- include('partials/header') %>
+
+<div class="container">
+  <div class="nav">
+    <a href="/dashboard">Dashboard</a>
+    <a href="/create">Create New ID</a>
+    <a href="/documentation" class="active">Documentation</a>
+  </div>
+
+  <h1>Documentation</h1>
+  <p class="subtitle">How to use SecureID – Employee ID Card Generator</p>
+
+  <section style="margin: 32px 0;">
+    <h2 style="color: #1d4ed8; margin-bottom: 12px;">1. Creating a New ID</h2>
+    <p>Go to the <strong>Create New ID</strong> page and fill in the employee details:</p>
+    <ul>
+      <li><strong>Full Name</strong> – required</li>
+      <li><strong>Employee ID</strong> – required, should be unique</li>
+      <li>Role, Department, Expiry Date, Theme, Photo URL – optional</li>
+    </ul>
+    <p>The preview updates live as you type. When ready, click <strong>Generate ID Card</strong>.</p>
+  </section>
+
+  <section style="margin: 32px 0;">
+    <h2 style="color: #1d4ed8; margin-bottom: 12px;">2. Design Themes</h2>
+    <ul>
+      <li><strong>Modern Gradient</strong> – Blue gradient (default)</li>
+      <li><strong>Classic Blue</strong> – Solid blue tone</li>
+      <li><strong>Corporate Dark</strong> – Dark background for formal use</li>
+    </ul>
+  </section>
+
+  <section style="margin: 32px 0;">
+    <h2 style="color: #1d4ed8; margin-bottom: 12px;">3. Photo URL</h2>
+    <p>Use direct links to square images (recommended 300×300 or larger).<br>
+    Examples:
+    <ul>
+      <li>https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300&h=300</li>
+      <li>Any public image hosting link (Imgur, Google Drive direct, etc.)</li>
+    </ul>
+    </p>
+  </section>
+
+  <section style="margin: 32px 0;">
+    <h2 style="color: #1d4ed8; margin-bottom: 12px;">4. QR Code</h2>
+    <p>Automatically generated and embedded in the card.<br>
+    Contains: Employee ID | Name | Role | Expiry (pipe-separated)</p>
+  </section>
+
+  <section style="margin: 40px 0; padding: 24px; background: #f1f5f9; border-radius: 10px;">
+    <h3>Need help or want to add features?</h3>
+    <p>Contact support or extend the project:</p>
+    <ul>
+      <li>Add user authentication</li>
+      <li>Image upload instead of URL</li>
+      <li>PDF export on server-side</li>
+      <li>Search & filter in Dashboard</li>
+    </ul>
+  </section>
+</div>
+
+<%- include('partials/footer') %>
